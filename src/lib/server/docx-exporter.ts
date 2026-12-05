@@ -12,7 +12,8 @@ import {
   type SustanciaClave,
   type ValoracionInicial,
 } from "@/lib/schemas/clinical-record";
-import { getDocxTemplatePath } from "./env";
+import { getCustomDocxTemplatePath } from "./env";
+import { EXPEDIENTE_TEMPLATE_BASE64 } from "./expediente-template-base64";
 
 const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const XML_NS = "http://www.w3.org/XML/1998/namespace";
@@ -684,16 +685,20 @@ function populateRegistroSesionesTable(
 export async function generateClinicalExpedienteDocx(
   data: ClinicalExpedienteData
 ): Promise<Buffer> {
-  const templatePath = getDocxTemplatePath();
+  const customTemplatePath = getCustomDocxTemplatePath();
 
   let templateBuffer: Buffer;
-  try {
-    templateBuffer = await readFile(templatePath);
-  } catch (error) {
-    throw new DocxExportError(
-      `No se pudo leer la plantilla .docx institucional en: ${templatePath}`,
-      error
-    );
+  if (customTemplatePath) {
+    try {
+      templateBuffer = await readFile(customTemplatePath);
+    } catch (error) {
+      throw new DocxExportError(
+        `No se pudo leer la plantilla .docx institucional en: ${customTemplatePath}`,
+        error
+      );
+    }
+  } else {
+    templateBuffer = Buffer.from(EXPEDIENTE_TEMPLATE_BASE64, "base64");
   }
 
   try {

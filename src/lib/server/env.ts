@@ -32,16 +32,12 @@ export function getGeminiModel(): string {
   return process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 }
 
-export function getDocxTemplatePath(): string {
+export function getCustomDocxTemplatePath(): string | null {
   const configured = process.env.DOCX_TEMPLATE_PATH?.trim();
-  if (configured) {
-    return path.isAbsolute(configured)
-      ? configured
-      : path.resolve(/*turbopackIgnore: true*/ process.cwd(), configured);
+  if (!configured) {
+    return null;
   }
-  return path.join(
-    process.cwd(),
-    "templates",
-    "expediente_clinico_base.docx"
-  );
+  return path.isAbsolute(configured)
+    ? configured
+    : path.resolve(/*turbopackIgnore: true*/ process.cwd(), configured);
 }
