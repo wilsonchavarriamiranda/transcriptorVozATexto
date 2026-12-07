@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,16 +10,19 @@ import {
   Loader2,
   Mic,
   ShieldCheck,
+  Sparkles,
   X,
 } from "lucide-react";
 import {
   createEmptyAlertasClinicas,
+  createEmptyInformeValoracion,
   createEmptyValoracionInicial,
 } from "@/lib/schemas/defaults";
 import type {
   AlertasClinicas,
   ClinicalExpedienteData,
   ConfirmedClinicalRecord,
+  InformeValoracion,
   ProcessedSessionDraft,
   RecordStatus,
   SpeakerRole,
@@ -28,6 +31,7 @@ import type {
   ValoracionInicial,
 } from "@/lib/schemas/clinical-record";
 import { AudioRecorder } from "./AudioRecorder";
+import { InformeValoracionForm } from "./InformeValoracionForm";
 import { TranscriptPanel } from "./TranscriptPanel";
 import { ValoracionInicialForm } from "./ValoracionInicialForm";
 
@@ -39,9 +43,12 @@ interface TranscriptState {
   utterances: TranscriptUtterance[];
 }
 
+type ActiveFormView = "all" | "valoracion" | "informe";
+
 export function ClinicalSessionWorkspace() {
   const [hasActiveWorkspace, setHasActiveWorkspace] = useState(false);
   const [showRecorderPanel, setShowRecorderPanel] = useState(true);
+  const [activeFormView, setActiveFormView] = useState<ActiveFormView>("all");
 
   const [draftId, setDraftId] = useState<string | null>(null);
   const [status, setStatus] = useState<RecordStatus>("draft_pending_review");
@@ -52,9 +59,12 @@ export function ClinicalSessionWorkspace() {
   const [transcript, setTranscript] = useState<TranscriptState | null>(null);
   const [audioPreviewUrl, setAudioPreviewUrl] = useState<string | null>(null);
   const audioPreviewUrlRef = useRef<string | null>(null);
+  const formScrollRef = useRef<HTMLElement | null>(null);
 
   const [valoracionInicial, setValoracionInicial] =
     useState<ValoracionInicial | null>(null);
+  const [informeValoracion, setInformeValoracion] =
+    useState<InformeValoracion | null>(null);
   const [alertasClinicas, setAlertasClinicas] = useState<AlertasClinicas>(
     createEmptyAlertasClinicas
   );
@@ -64,9 +74,10 @@ export function ClinicalSessionWorkspace() {
   const [reviewerName, setReviewerName] = useState("");
   const [reviewerNotes, setReviewerNotes] = useState("");
 
-  // Acciones de confirmación / exportación
+  // Acciones de confirmación / exportación / síntesis IA
   const [isConfirming, setIsConfirming] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isSynthesizingInforme, setIsSynthesizingInforme] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -87,6 +98,26 @@ export function ClinicalSessionWorkspace() {
       }
     };
   }, []);
+
+  const informeFilledCount = useMemo(() => {
+    if (!informeValoracion) return 0;
+    let count = 0;
+    if (informeValoracion.historiaVida.trim()) count += 1;
+    if (informeValoracion.historiaConsumo.trim()) count += 1;
+    if (
+      informeValoracion.patronesConsumo.inicio.trim() ||
+      informeValoracion.patronesConsumo.actual.trim() ||
+      informeValoracion.patronesConsumo.reaccion.trim()
+    ) {
+      count += 1;
+    }
+    if (informeValoracion.actitudGeneralExamenMental.trim()) count += 1;
+    if (informeValoracion.factoresRiesgo.length > 0) count += 1;
+    if (informeValoracion.factoresProtectores.length > 0) count += 1;
+    if (informeValoracion.impresionDiagnostica.trim()) count += 1;
+    if (informeValoracion.impresionMotivacional.trim()) count += 1;
+    return count;
+  }, [informeValoracion]);
 
   const handleDraftReady = (
     draft: ProcessedSessionDraft,
@@ -110,9 +141,11 @@ export function ClinicalSessionWorkspace() {
     });
     setAlertasClinicas(draft.alertasClinicas);
     setValoracionInicial(draft.valoracionInicial);
+    setInformeValoracion(draft.informeValoracion);
 
     setHasActiveWorkspace(true);
     setShowRecorderPanel(false);
+    setActiveFormView("all");
   };
 
   const handleStartManualBlank = () => {
@@ -125,9 +158,11 @@ export function ClinicalSessionWorkspace() {
     setTranscript(null);
     setAlertasClinicas(createEmptyAlertasClinicas());
     setValoracionInicial(createEmptyValoracionInicial());
+    setInformeValoracion(createEmptyInformeValoracion());
 
     setHasActiveWorkspace(true);
     setShowRecorderPanel(false);
+    setActiveFormView("all");
   };
 
   const markDirtyForReview = () => {
@@ -160,8 +195,56 @@ export function ClinicalSessionWorkspace() {
     markDirtyForReview();
   };
 
+  const handleSynthesizeInforme = async () => {
+    if (!valoracionInicial) return;
+    setIsSynthesizingInforme(true);
+    setFeedback(null);
+
+    try {
+      const response = await fetch("/api/sessions/synthesize-informe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          valoracionInicial,
+          utterances: transcript?.utterances,
+        }),
+      });
+
+      const json = (await response.json()) as
+        | { informeValoracion: InformeValoracion }
+        | { error?: string };
+
+      if (!response.ok || !("informeValoracion" in json)) {
+        const msg =
+          "error" in json && typeof json.error === "string"
+            ? json.error
+            : "No se pudo interpretar el Informe de Valoración con IA.";
+        throw new Error(msg);
+      }
+
+      setInformeValoracion(json.informeValoracion);
+      markDirtyForReview();
+      setFeedback({
+        type: "success",
+        message:
+          "Informe de Valoración (historia de vida, consumo, patrones e impresiones) actualizado por la IA. Revísalo antes de exportar.",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Error al interpretar el Informe de Valoración con IA.",
+      });
+    } finally {
+      setIsSynthesizingInforme(false);
+    }
+  };
+
   const buildCurrentExpedienteData = (): ClinicalExpedienteData => ({
     valoracionInicial: valoracionInicial ?? createEmptyValoracionInicial(),
+    informeValoracion: informeValoracion ?? createEmptyInformeValoracion(),
     alertasClinicas,
   });
 
@@ -209,7 +292,7 @@ export function ClinicalSessionWorkspace() {
       setConfirmedRecordId(confirmed.recordId);
       setFeedback({
         type: "success",
-        message: `Valoración Inicial confirmada correctamente (ID: ${confirmed.recordId}). Ya puedes descargar el expediente .docx.`,
+        message: `Expediente confirmado correctamente (ID: ${confirmed.recordId}). Ya puedes descargar el archivo .docx.`,
       });
     } catch (err) {
       setFeedback({
@@ -281,13 +364,27 @@ export function ClinicalSessionWorkspace() {
     }
   };
 
+  const isSplitPaneActive =
+    hasActiveWorkspace && Boolean(valoracionInicial) && !showRecorderPanel;
+
+  const switchFormView = (view: ActiveFormView) => {
+    setActiveFormView(view);
+    if (formScrollRef.current) {
+      formScrollRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 pb-28">
+    <div
+      className={`flex flex-col bg-slate-50 ${
+        isSplitPaneActive ? "min-h-screen lg:h-screen lg:overflow-hidden" : "min-h-screen"
+      }`}
+    >
       {/* Barra superior institucional */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white shadow-sm">
               <FileText className="h-5 w-5" />
             </div>
             <div>
@@ -295,7 +392,8 @@ export function ClinicalSessionWorkspace() {
                 Valoración Inicial Psicología
               </h1>
               <p className="text-xs text-slate-500">
-                Transcripción diarizada y prellenado de expediente · Revisión humana obligatoria
+                Transcripción diarizada y prellenado de expediente · Revisión
+                humana obligatoria
               </p>
             </div>
           </div>
@@ -337,39 +435,51 @@ export function ClinicalSessionWorkspace() {
         </div>
       </header>
 
-      {/* Contenido principal */}
-      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6">
+      {/* Contenido principal: panel dividido independiente en desktop para que la izquierda haga scroll de inmediato */}
+      <main
+        className={`mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 ${
+          isSplitPaneActive ? "lg:min-h-0 lg:overflow-hidden" : "pb-6"
+        }`}
+      >
         {showRecorderPanel && (
-          <AudioRecorder
-            onDraftReady={handleDraftReady}
-            onStartManualBlank={handleStartManualBlank}
-          />
+          <div className="shrink-0">
+            <AudioRecorder
+              onDraftReady={handleDraftReady}
+              onStartManualBlank={handleStartManualBlank}
+            />
+          </div>
         )}
 
-        {/* Espacio de trabajo en DOS COLUMNAS */}
-        {hasActiveWorkspace && valoracionInicial && (
+        {hasActiveWorkspace && valoracionInicial && informeValoracion && (
           <>
             {status === "draft_pending_review" && (
-              <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                <div>
-                  <p className="font-semibold">
-                    Borrador generado para revisión profesional (status:
-                    draft_pending_review)
-                  </p>
-                  <p className="text-xs text-amber-900">
-                    Verifica cada campo frente a la transcripción diarizada. Los datos
-                    no mencionados permanecen como &ldquo;No refiere&rdquo;, casillas
-                    desmarcadas o en blanco. Ningún expediente se guarda ni exporta
-                    hasta marcar la revisión humana obligatoria.
-                  </p>
-                </div>
+              <div className="flex shrink-0 items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs text-amber-950">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                <p>
+                  <strong className="font-semibold">
+                    Borrador pendiente de revisión:
+                  </strong>{" "}
+                  verifica cada campo frente a la transcripción. Los datos no
+                  mencionados permanecen en blanco o con casillas desmarcadas.
+                </p>
               </div>
             )}
 
-            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-              {/* COLUMNA IZQUIERDA: Transcripción diarizada + alertas clínicas */}
-              <aside className="lg:sticky lg:top-20 lg:col-span-5">
+            <div
+              className={`grid grid-cols-1 gap-5 lg:grid-cols-12 ${
+                isSplitPaneActive
+                  ? "lg:min-h-0 lg:flex-1 lg:overflow-hidden"
+                  : "items-start"
+              }`}
+            >
+              {/* COLUMNA IZQUIERDA: Scroll independiente prioritario */}
+              <aside
+                className={
+                  isSplitPaneActive
+                    ? "lg:col-span-5 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden"
+                    : "lg:sticky lg:top-20 lg:col-span-5 lg:flex lg:h-[calc(100vh-11rem)] lg:flex-col lg:overflow-hidden"
+                }
+              >
                 <TranscriptPanel
                   utterances={transcript?.utterances ?? []}
                   speakerRoles={transcript?.speakerRoles ?? []}
@@ -384,25 +494,102 @@ export function ClinicalSessionWorkspace() {
                 />
               </aside>
 
-              {/* COLUMNA DERECHA: Formulario de Valoración Inicial */}
-              <section className="lg:col-span-7">
-                <ValoracionInicialForm
-                  value={valoracionInicial}
-                  onChange={(next) => {
-                    setValoracionInicial(next);
-                    markDirtyForReview();
-                  }}
-                />
+              {/* COLUMNA DERECHA: Formularios con su propio scroll independiente */}
+              <section
+                ref={formScrollRef}
+                className={
+                  isSplitPaneActive
+                    ? "min-w-0 space-y-5 lg:col-span-7 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
+                    : "min-w-0 space-y-5 lg:col-span-7"
+                }
+              >
+                {/* Selector rápido entre Valoración Inicial e Informe de Valoración */}
+                <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white/95 p-2 shadow-sm backdrop-blur">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => switchFormView("all")}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        activeFormView === "all"
+                          ? "bg-teal-700 text-white"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      Ver todo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchFormView("valoracion")}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        activeFormView === "valoracion"
+                          ? "bg-teal-700 text-white"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      1. Valoración Inicial
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchFormView("informe")}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                        activeFormView === "informe"
+                          ? "bg-teal-700 text-white"
+                          : "text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      2. Informe de Valoración
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                          activeFormView === "informe"
+                            ? "bg-white/20 text-white"
+                            : informeFilledCount > 0
+                              ? "bg-teal-100 text-teal-800"
+                              : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {informeFilledCount}/8
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {(activeFormView === "all" ||
+                  activeFormView === "valoracion") && (
+                  <ValoracionInicialForm
+                    value={valoracionInicial}
+                    onChange={(next) => {
+                      setValoracionInicial(next);
+                      markDirtyForReview();
+                    }}
+                  />
+                )}
+
+                {(activeFormView === "all" || activeFormView === "informe") && (
+                  <InformeValoracionForm
+                    value={informeValoracion}
+                    onChange={(next) => {
+                      setInformeValoracion(next);
+                      markDirtyForReview();
+                    }}
+                    onSynthesizeWithAI={() => void handleSynthesizeInforme()}
+                    isSynthesizing={isSynthesizingInforme}
+                  />
+                )}
               </section>
             </div>
           </>
         )}
       </main>
 
-      {/* Barra fija inferior de Revisión Humana Obligatoria, Confirmación y Exportación .docx */}
+      {/* Barra inferior de Revisión Humana Obligatoria, Confirmación y Exportación .docx */}
       {hasActiveWorkspace && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 shadow-lg backdrop-blur">
-          <div className="mx-auto max-w-7xl space-y-2.5 px-4 py-3 sm:px-6">
+        <footer
+          className={`z-30 shrink-0 border-t border-slate-200 bg-white/95 shadow-lg backdrop-blur ${
+            isSplitPaneActive ? "sticky bottom-0 lg:static" : "sticky bottom-0"
+          }`}
+        >
+          <div className="mx-auto max-w-7xl space-y-2 px-4 py-3 sm:px-6">
             {feedback && (
               <div
                 className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
@@ -413,9 +600,9 @@ export function ClinicalSessionWorkspace() {
               >
                 <span className="flex items-center gap-2">
                   {feedback.type === "success" ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                   ) : (
-                    <AlertTriangle className="h-4 w-4 text-rose-600" />
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
                   )}
                   {feedback.message}
                 </span>
@@ -436,7 +623,7 @@ export function ClinicalSessionWorkspace() {
                     type="checkbox"
                     checked={humanReviewed}
                     onChange={(e) => setHumanReviewed(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                   />
                   <span>
                     <strong className="font-semibold text-slate-900">
@@ -452,14 +639,14 @@ export function ClinicalSessionWorkspace() {
                     placeholder="Profesional responsable (opcional)"
                     value={reviewerName}
                     onChange={(e) => setReviewerName(e.target.value)}
-                    className="w-56 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
+                    className="w-52 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
                   />
                   <input
                     type="text"
                     placeholder="Nota de revisión (opcional)"
                     value={reviewerNotes}
                     onChange={(e) => setReviewerNotes(e.target.value)}
-                    className="w-48 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
+                    className="w-44 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-teal-600 focus:outline-none"
                   />
                 </div>
               </div>
@@ -497,7 +684,7 @@ export function ClinicalSessionWorkspace() {
               </div>
             </div>
           </div>
-        </div>
+        </footer>
       )}
     </div>
   );

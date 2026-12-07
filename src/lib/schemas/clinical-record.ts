@@ -2,6 +2,36 @@ import { z } from "zod";
 
 export const NO_REFIERE = "No refiere" as const;
 
+const EMPTY_PLACEHOLDER_PATTERNS = [
+  /^no\s+refiere\.?$/i,
+  /^no\s+se\s+refiere\.?$/i,
+  /^no\s+mencionad[oa]\.?$/i,
+  /^no\s+se\s+menciona\.?$/i,
+  /^no\s+especificad[oa]\.?$/i,
+  /^no\s+aplica\.?$/i,
+  /^n\s*\/\s*a\.?$/i,
+  /^sin\s+datos?\.?$/i,
+];
+
+/**
+ * Convierte respuestas vacías o literales tipo "No refiere" en cadena vacía "".
+ */
+export function cleanClinicalText(value: string | null | undefined): string {
+  const trimmed = (value ?? "").trim();
+  if (!trimmed) return "";
+  if (EMPTY_PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(trimmed))) {
+    return "";
+  }
+  return value!.trim();
+}
+
+export function cleanNullableClinicalText(
+  value: string | null | undefined
+): string | null {
+  const cleaned = cleanClinicalText(value);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 export const SessionTypeSchema = z.enum([
   "valoracion_inicial",
   "sesion_individual",
@@ -399,3 +429,16 @@ export const ExportDocxRequestSchema = z
       "Debe proporcionar recordId de un registro confirmado o el objeto data revisado.",
   });
 export type ExportDocxRequest = z.infer<typeof ExportDocxRequestSchema>;
+
+/**
+ * Request de POST /api/sessions/synthesize-informe
+ * Permite interpretar y rellenar la Sección 2 (Informe de Valoración) con IA
+ * a partir de la transcripción y/o los datos ya capturados en Valoración Inicial.
+ */
+export const SynthesizeInformeRequestSchema = z.object({
+  valoracionInicial: ValoracionInicialSchema,
+  utterances: z.array(TranscriptUtteranceSchema).optional(),
+});
+export type SynthesizeInformeRequest = z.infer<
+  typeof SynthesizeInformeRequestSchema
+>;

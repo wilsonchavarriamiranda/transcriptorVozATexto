@@ -7,15 +7,13 @@ import type {
   RegistroSesionesIndividuales,
   SesionIndividualEntry,
 } from "@/lib/schemas/clinical-record";
+import { AutoResizeTextarea } from "./AutoResizeTextarea";
 
 interface RegistroSesionesFormProps {
   value: RegistroSesionesIndividuales;
   onChange: (updated: RegistroSesionesIndividuales) => void;
 }
 
-const inputClass =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600";
-const textareaClass = `${inputClass} min-h-[84px] resize-y`;
 const labelClass = "block text-xs font-semibold text-slate-700";
 
 export function RegistroSesionesForm({
@@ -96,10 +94,10 @@ export function RegistroSesionesForm({
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-12">
-            <div className="sm:col-span-3">
+            <div className="min-w-0 sm:col-span-3">
               <label className={labelClass}>N° de Sesión</label>
-              <input
-                type="text"
+              <AutoResizeTextarea
+                compact
                 placeholder="Ej. 1"
                 value={session.numeroSesion ?? ""}
                 onChange={(e) =>
@@ -107,13 +105,13 @@ export function RegistroSesionesForm({
                     numeroSesion: e.target.value.trim() ? e.target.value : null,
                   })
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
-            <div className="sm:col-span-3">
+            <div className="min-w-0 sm:col-span-3">
               <label className={labelClass}>Fecha</label>
-              <input
-                type="text"
+              <AutoResizeTextarea
+                compact
                 placeholder="DD-MM-AA"
                 value={session.fecha ?? ""}
                 onChange={(e) =>
@@ -121,41 +119,45 @@ export function RegistroSesionesForm({
                     fecha: e.target.value.trim() ? e.target.value : null,
                   })
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
-            <div className="sm:col-span-6">
+            <div className="min-w-0 sm:col-span-6">
               <label className={labelClass}>Temas trabajados</label>
-              <input
-                type="text"
+              <AutoResizeTextarea
+                compact
                 value={session.temasTrabajados}
                 onChange={(e) =>
                   updateSession(idx, { temasTrabajados: e.target.value })
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
           </div>
 
           <div className="mt-4 space-y-4">
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Observaciones</label>
-              <textarea
+              <AutoResizeTextarea
+                autoMinHeight={84}
                 value={session.observaciones}
                 onChange={(e) =>
                   updateSession(idx, { observaciones: e.target.value })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
-              <label className={labelClass}>Recomendaciones de la sesión</label>
-              <textarea
+            <div className="min-w-0">
+              <label className={labelClass}>
+                Recomendaciones de la sesión
+              </label>
+              <AutoResizeTextarea
+                autoMinHeight={84}
                 value={session.recomendaciones}
                 onChange={(e) =>
                   updateSession(idx, { recomendaciones: e.target.value })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
           </div>
@@ -163,17 +165,18 @@ export function RegistroSesionesForm({
       ))}
 
       {/* Evolución y recomendaciones generales */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-        <div>
+      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="min-w-0">
           <label className={labelClass}>
             Evolución obtenida durante el proceso
           </label>
-          <textarea
+          <AutoResizeTextarea
+            autoMinHeight={96}
             value={value.evolucionProceso}
             onChange={(e) =>
               onChange({ ...value, evolucionProceso: e.target.value })
             }
-            className={`${textareaClass} min-h-[100px]`}
+            className="mt-1"
           />
         </div>
 
@@ -181,24 +184,23 @@ export function RegistroSesionesForm({
           <h4 className="text-xs font-bold uppercase tracking-wide text-slate-700">
             Recomendaciones generales ({value.recomendacionesGenerales.length})
           </h4>
-          <div className="mt-2.5 flex gap-2">
-            <input
-              type="text"
-              value={newRec}
-              onChange={(e) => setNewRec(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addGeneralRec();
-                }
-              }}
-              placeholder="Ej. Asistir a reuniones de apoyo, continuar psicoterapia..."
-              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-600 focus:outline-none"
-            />
+          <div className="mt-2.5 flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <AutoResizeTextarea
+                compact
+                autoMinHeight={34}
+                submitOnEnter
+                onEnterSubmit={addGeneralRec}
+                value={newRec}
+                onChange={(e) => setNewRec(e.target.value)}
+                placeholder="Ej. Asistir a reuniones de apoyo, continuar psicoterapia..."
+                className="text-xs"
+              />
+            </div>
             <button
               type="button"
               onClick={addGeneralRec}
-              className="inline-flex items-center gap-1 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-teal-700 px-3 py-2 text-xs font-medium text-white hover:bg-teal-800"
             >
               <Plus className="h-3.5 w-3.5" />
               Añadir
@@ -207,25 +209,28 @@ export function RegistroSesionesForm({
 
           {value.recomendacionesGenerales.length === 0 ? (
             <p className="mt-2.5 text-xs text-slate-500">
-              Sin recomendaciones generales registradas (lista vacía []).
+              Sin recomendaciones generales registradas.
             </p>
           ) : (
-            <ul className="mt-3 space-y-1.5">
+            <ul className="mt-3 space-y-2">
               {value.recomendacionesGenerales.map((rec, idx) => (
                 <li
-                  key={`${idx}-${rec}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs"
+                  key={idx}
+                  className="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-2 text-xs"
                 >
-                  <input
-                    type="text"
-                    value={rec}
-                    onChange={(e) => {
-                      const next = [...value.recomendacionesGenerales];
-                      next[idx] = e.target.value;
-                      onChange({ ...value, recomendacionesGenerales: next });
-                    }}
-                    className="flex-1 bg-transparent text-slate-900 focus:outline-none"
-                  />
+                  <div className="min-w-0 flex-1">
+                    <AutoResizeTextarea
+                      compact
+                      autoMinHeight={34}
+                      value={rec}
+                      onChange={(e) => {
+                        const next = [...value.recomendacionesGenerales];
+                        next[idx] = e.target.value;
+                        onChange({ ...value, recomendacionesGenerales: next });
+                      }}
+                      className="border-transparent bg-transparent px-1.5 py-1 text-xs focus:border-teal-600 focus:bg-white"
+                    />
+                  </div>
                   <button
                     type="button"
                     onClick={() =>
@@ -237,7 +242,7 @@ export function RegistroSesionesForm({
                           ),
                       })
                     }
-                    className="text-slate-400 hover:text-rose-600"
+                    className="mt-1 shrink-0 text-slate-400 hover:text-rose-600"
                     title="Quitar recomendación"
                   >
                     <X className="h-3.5 w-3.5" />

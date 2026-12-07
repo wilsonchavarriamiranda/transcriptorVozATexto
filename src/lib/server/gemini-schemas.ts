@@ -15,7 +15,7 @@ const nullableBoolean = (description: string): Schema => ({
 
 const textField = (description: string): Schema => ({
   type: Type.STRING,
-  description: `${description} Si no se menciona explícitamente en la transcripción, devuelve exactamente "No refiere".`,
+  description: `${description} Si no hay información relacionada en la transcripción, devuelve cadena vacía "" (NUNCA escribas "No refiere" ni "N/A").`,
 });
 
 const itemConExplicacionSchema = (label: string): Schema => ({
@@ -385,43 +385,49 @@ const valoracionInicialSchema: Schema = {
 const informeValoracionSchema: Schema = {
   type: Type.OBJECT,
   description:
-    "Tabla 2: Borrador de Informe de Valoración basado únicamente en lo evidenciado en la transcripción.",
+    "Tabla 2: Borrador clínico del Informe de Valoración. Interpreta, integra y sintetiza en lenguaje psicológico profesional (tercera persona) toda la información relevante expresada a lo largo de la entrevista. Deja en blanco \"\" únicamente si no existe base alguna en la entrevista.",
   properties: {
     historiaVida: textField(
-      "Historia de vida (datos relevantes de infancia, adolescencia y adultez)."
+      "Síntesis narrativa e interpretativa de la historia de vida del paciente (infancia, dinámica familiar, experiencias adversas, adolescencia, escolaridad/trabajo, relaciones afectivas, pérdidas y adultez) integrando todo lo relatado durante la entrevista."
     ),
-    historiaConsumo: textField("Historia de consumo resumida."),
+    historiaConsumo: textField(
+      "Síntesis clínica e interpretativa de la trayectoria de consumo: edad y contexto de inicio, sustancias consumidas, evolución y escalamiento, periodos de abstinencia, recaídas, detonantes, internamientos previos y situación reciente."
+    ),
     patronesConsumo: {
       type: Type.OBJECT,
       properties: {
-        inicio: textField("Patrón de consumo al inicio (sustancia y edad/frecuencia)."),
-        actual: textField("Patrón de consumo actual (sustancia, cantidad y frecuencia)."),
+        inicio: textField(
+          "Interpretación del patrón de consumo inicial (sustancia(s), edad, contexto social o emocional y frecuencia inicial si se infiere del relato)."
+        ),
+        actual: textField(
+          "Interpretación del patrón de consumo actual o previo al ingreso (sustancias principales, frecuencia, cantidad, circunstancias o detonantes)."
+        ),
         reaccion: textField(
-          "Reacción física o psicológica al consumo o abstinencia."
+          "Reacción física, emocional o conductual ante el consumo, sus efectos o la abstinencia (ej. alivio temporal, ansiedad, culpa, irritabilidad, insomnio, craving) inferida del relato."
         ),
       },
       required: ["inicio", "actual", "reaccion"],
     },
     actitudGeneralExamenMental: textField(
-      "Borrador de actitud general y examen mental observable solo desde lo verbalizado/evidenciado; no inventar observaciones visuales no mencionadas."
+      "Interpretación preliminar de actitud general y examen mental observable únicamente desde el discurso verbalizado (disposición colaboradora/defensiva, coherencia y curso del lenguaje, afecto verbalizado, nivel de conciencia de enfermedad o insight). No inventes apariencia física ni contacto visual si no se mencionan."
     ),
     factoresRiesgo: {
       type: Type.ARRAY,
       items: { type: Type.STRING },
       description:
-        "Lista de factores de riesgo mencionados explícitamente; [] si no se mencionan.",
+        "Lista de factores de riesgo clínicos, familiares, emocionales o contextuales identificados e interpretados a partir del relato del paciente; [] si no hay ninguno.",
     },
     factoresProtectores: {
       type: Type.ARRAY,
       items: { type: Type.STRING },
       description:
-        "Lista de factores protectores mencionados explícitamente; [] si no se mencionan.",
+        "Lista de factores protectores (red de apoyo, motivación, metas, conciencia del problema, habilidades, experiencia previa de abstinencia) identificados a partir del relato; [] si no hay ninguno.",
     },
     impresionDiagnostica: textField(
-      "Borrador preliminar de impresión diagnóstica para revisión clínica (sin afirmar diagnósticos no sustentados)."
+      "Borrador preliminar de impresión diagnóstica clínica para revisión profesional, integrando el patrón de consumo y la sintomatología emocional/psicológica referida (aclarar que es preliminar y sujeta a validación clínica; no afirmar diagnósticos médicos sin sustento)."
     ),
     impresionMotivacional: textField(
-      "Borrador preliminar de etapa motivacional (Prochaska y DiClemente) según discurso del paciente."
+      "Interpretación preliminar de la etapa motivacional de cambio (Prochaska y DiClemente: precontemplación, contemplación, preparación, acción o mantenimiento) justificada con lo que expresa el paciente sobre necesitar ayuda, metas y disposición al tratamiento."
     ),
   },
   required: [
@@ -435,6 +441,9 @@ const informeValoracionSchema: Schema = {
     "impresionMotivacional",
   ],
 };
+
+export const GEMINI_INFORME_ONLY_RESPONSE_SCHEMA: Schema =
+  informeValoracionSchema;
 
 export const GEMINI_VALORACION_RESPONSE_SCHEMA: Schema = {
   type: Type.OBJECT,

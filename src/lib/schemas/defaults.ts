@@ -1,5 +1,4 @@
 import {
-  NO_REFIERE,
   type AlertasClinicas,
   type InformeValoracion,
   type ItemConExplicacion,
@@ -10,7 +9,7 @@ import {
 
 const emptyItem = (): ItemConExplicacion => ({
   presente: false,
-  explique: NO_REFIERE,
+  explique: "",
 });
 
 export function createEmptyValoracionInicial(): ValoracionInicial {
@@ -38,9 +37,9 @@ export function createEmptyValoracionInicial(): ValoracionInicial {
     },
     antecedentesPatologicos: {
       personales: {
-        medicos: NO_REFIERE,
-        psiquiatricos: NO_REFIERE,
-        sociales: NO_REFIERE,
+        medicos: "",
+        psiquiatricos: "",
+        sociales: "",
         sustanciasConsumidas: {
           alcohol: false,
           alucinogenos: false,
@@ -53,30 +52,30 @@ export function createEmptyValoracionInicial(): ValoracionInicial {
           tabaco: false,
           tranquilizantes: false,
           otros: false,
-          otrosDetalle: NO_REFIERE,
+          otrosDetalle: "",
           sustanciaMayorConsumo: null,
         },
       },
       familiares: {
-        medicos: NO_REFIERE,
-        psiquiatricos: NO_REFIERE,
-        sociales: NO_REFIERE,
+        medicos: "",
+        psiquiatricos: "",
+        sociales: "",
       },
     },
-    motivoConsulta: NO_REFIERE,
+    motivoConsulta: "",
     entrevistaValoracion: {
       haEstadoInternadoOtrasVeces: null,
       numeroInternamientosPrevios: null,
       seInternoVoluntariamente: null,
-      razonInternamiento: NO_REFIERE,
+      razonInternamiento: "",
       haIdoAGrupos12Pasos: null,
       tiempoAsistencia12Pasos: null,
-      cualesGrupos12Pasos: NO_REFIERE,
-      lapsoMasLargoSinConsumir: NO_REFIERE,
-      queLlevoARecaer: NO_REFIERE,
-      edadInicioConsumo: NO_REFIERE,
-      razonPrincipalInicio: NO_REFIERE,
-      edadConsumoProblemaYContexto: NO_REFIERE,
+      cualesGrupos12Pasos: "",
+      lapsoMasLargoSinConsumir: "",
+      queLlevoARecaer: "",
+      edadInicioConsumo: "",
+      razonPrincipalInicio: "",
+      edadConsumoProblemaYContexto: "",
       experienciasAdversasInfancia: {
         agresionViolenciaIntrafamiliar: emptyItem(),
         carenciaAfectiva: emptyItem(),
@@ -99,33 +98,33 @@ export function createEmptyValoracionInicial(): ValoracionInicial {
         resentimiento: emptyItem(),
         verguenza: emptyItem(),
       },
-      problemasPorConsumo: NO_REFIERE,
-      dificultadDormir: NO_REFIERE,
-      padecePesadillas: NO_REFIERE,
-      dificultadSocializar: NO_REFIERE,
-      redDeApoyo: NO_REFIERE,
-      conflictoFamiliarOParejaActual: NO_REFIERE,
-      funcionDelConsumo: NO_REFIERE,
-      consideraNecesitaAyuda: NO_REFIERE,
-      metaPrincipalActual: NO_REFIERE,
+      problemasPorConsumo: "",
+      dificultadDormir: "",
+      padecePesadillas: "",
+      dificultadSocializar: "",
+      redDeApoyo: "",
+      conflictoFamiliarOParejaActual: "",
+      funcionDelConsumo: "",
+      consideraNecesitaAyuda: "",
+      metaPrincipalActual: "",
     },
   };
 }
 
 export function createEmptyInformeValoracion(): InformeValoracion {
   return {
-    historiaVida: NO_REFIERE,
-    historiaConsumo: NO_REFIERE,
+    historiaVida: "",
+    historiaConsumo: "",
     patronesConsumo: {
-      inicio: NO_REFIERE,
-      actual: NO_REFIERE,
-      reaccion: NO_REFIERE,
+      inicio: "",
+      actual: "",
+      reaccion: "",
     },
-    actitudGeneralExamenMental: NO_REFIERE,
+    actitudGeneralExamenMental: "",
     factoresRiesgo: [],
     factoresProtectores: [],
-    impresionDiagnostica: NO_REFIERE,
-    impresionMotivacional: NO_REFIERE,
+    impresionDiagnostica: "",
+    impresionMotivacional: "",
   };
 }
 
@@ -133,16 +132,16 @@ export function createEmptySesionIndividualEntry(): SesionIndividualEntry {
   return {
     numeroSesion: null,
     fecha: null,
-    temasTrabajados: NO_REFIERE,
-    observaciones: NO_REFIERE,
-    recomendaciones: NO_REFIERE,
+    temasTrabajados: "",
+    observaciones: "",
+    recomendaciones: "",
   };
 }
 
 export function createEmptyRegistroSesiones(): RegistroSesionesIndividuales {
   return {
     sesiones: [createEmptySesionIndividualEntry()],
-    evolucionProceso: NO_REFIERE,
+    evolucionProceso: "",
     recomendacionesGenerales: [],
   };
 }

@@ -9,6 +9,7 @@ import type {
   ValoracionInicial,
 } from "@/lib/schemas/clinical-record";
 import type { z } from "zod";
+import { AutoResizeTextarea } from "./AutoResizeTextarea";
 
 interface ValoracionInicialFormProps {
   value: ValoracionInicial;
@@ -59,9 +60,8 @@ const MOOD_LIST: ReadonlyArray<{ key: MoodKey; label: string }> = [
   { key: "verguenza", label: "Vergüenza" },
 ];
 
-const inputClass =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600";
-const textareaClass = `${inputClass} min-h-[72px] resize-y`;
+const selectClass =
+  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600";
 const labelClass = "block text-xs font-semibold text-slate-700";
 
 function TriStateControl({
@@ -74,14 +74,14 @@ function TriStateControl({
   onChange: (next: boolean | null) => void;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <span className={labelClass}>{label}</span>
-      <div className="mt-1.5 flex gap-2">
+      <div className="mt-1.5 flex flex-wrap gap-2">
         {(
           [
             { label: "Sí", val: true },
             { label: "No", val: false },
-            { label: "No refiere", val: null },
+            { label: "En blanco", val: null },
           ] as const
         ).map((opt) => (
           <button
@@ -180,192 +180,193 @@ export function ValoracionInicialForm({
       {/* 1. Encabezado y Ficha de Identificación */}
       <section className="rounded-xl border border-slate-200 bg-white p-5">
         <h3 className="border-b border-slate-100 pb-2 text-sm font-bold uppercase tracking-wide text-teal-800">
-          Encabezado y Ficha de Identificación
+          Sección 1 — Encabezado y Ficha de Identificación
         </h3>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Fecha de ingreso</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               placeholder="DD-MM-AAAA"
               value={nullableVal(value.encabezado.fechaIngreso)}
               onChange={(e) => updateEncabezado("fechaIngreso", e.target.value)}
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Fecha de valoración</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               placeholder="DD-MM-AAAA"
               value={nullableVal(value.encabezado.fechaValoracion)}
-              onChange={(e) => updateEncabezado("fechaValoracion", e.target.value)}
-              className={inputClass}
+              onChange={(e) =>
+                updateEncabezado("fechaValoracion", e.target.value)
+              }
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>N° de Expediente</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               placeholder="Ej. 18501"
               value={nullableVal(value.encabezado.numeroExpediente)}
-              onChange={(e) => updateEncabezado("numeroExpediente", e.target.value)}
-              className={inputClass}
+              onChange={(e) =>
+                updateEncabezado("numeroExpediente", e.target.value)
+              }
+              className="mt-1"
             />
           </div>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Nombre completo</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.nombre)}
               onChange={(e) => updateFicha("nombre", toNullable(e.target.value))}
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Cédula</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.cedula)}
               onChange={(e) => updateFicha("cedula", toNullable(e.target.value))}
-              className={inputClass}
+              className="mt-1"
             />
           </div>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-4">
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Nacionalidad</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.nacionalidad)}
               onChange={(e) =>
                 updateFicha("nacionalidad", toNullable(e.target.value))
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Edad</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.edad)}
               onChange={(e) => updateFicha("edad", toNullable(e.target.value))}
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Sexo</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               placeholder="F / M / Otro"
               value={nullableVal(value.fichaIdentificacion.sexo)}
               onChange={(e) => updateFicha("sexo", toNullable(e.target.value))}
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Fecha de nacimiento</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               placeholder="DD-MM-AAAA"
               value={nullableVal(value.fichaIdentificacion.fechaNacimiento)}
               onChange={(e) =>
                 updateFicha("fechaNacimiento", toNullable(e.target.value))
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Estado civil</label>
             <select
               value={value.fichaIdentificacion.estadoCivil ?? ""}
               onChange={(e) => {
                 const raw = e.target.value;
-                updateFicha(
-                  "estadoCivil",
-                  raw ? (raw as EstadoCivil) : null
-                );
+                updateFicha("estadoCivil", raw ? (raw as EstadoCivil) : null);
               }}
-              className={inputClass}
+              className={selectClass}
             >
-              <option value="">No especificado</option>
+              <option value="">En blanco</option>
               <option value="soltero">Soltero(a)</option>
               <option value="casado">Casado(a)</option>
               <option value="divorciado">Divorciado(a)</option>
               <option value="otro">Otro</option>
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Otro estado civil (detalle)</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               placeholder="Ej. Unión libre, viudo(a)"
               value={nullableVal(value.fichaIdentificacion.estadoCivilOtro)}
               onChange={(e) =>
                 updateFicha("estadoCivilOtro", toNullable(e.target.value))
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
         </div>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Escolaridad</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.escolaridad)}
               onChange={(e) =>
                 updateFicha("escolaridad", toNullable(e.target.value))
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Ocupación</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.ocupacion)}
               onChange={(e) =>
                 updateFicha("ocupacion", toNullable(e.target.value))
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Domicilio</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.domicilio)}
               onChange={(e) =>
                 updateFicha("domicilio", toNullable(e.target.value))
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Teléfono</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(value.fichaIdentificacion.telefono)}
               onChange={(e) =>
                 updateFicha("telefono", toNullable(e.target.value))
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Contacto de emergencia</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(
                 value.fichaIdentificacion.contactoEmergenciaNombre
               )}
@@ -375,13 +376,13 @@ export function ValoracionInicialForm({
                   toNullable(e.target.value)
                 )
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Teléfono contacto de emergencia</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={nullableVal(
                 value.fichaIdentificacion.contactoEmergenciaTelefono
               )}
@@ -391,7 +392,7 @@ export function ValoracionInicialForm({
                   toNullable(e.target.value)
                 )
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
         </div>
@@ -404,11 +405,13 @@ export function ValoracionInicialForm({
         </h3>
 
         <div className="mt-4 space-y-4">
-          <p className="text-xs font-bold uppercase text-slate-500">Personales</p>
+          <p className="text-xs font-bold uppercase text-slate-500">
+            Personales
+          </p>
           <div className="grid gap-4 sm:grid-cols-3">
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Médicos</label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.antecedentesPatologicos.personales.medicos}
                 onChange={(e) =>
                   onChange({
@@ -422,12 +425,12 @@ export function ValoracionInicialForm({
                     },
                   })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Psiquiátricos</label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.antecedentesPatologicos.personales.psiquiatricos}
                 onChange={(e) =>
                   onChange({
@@ -441,12 +444,12 @@ export function ValoracionInicialForm({
                     },
                   })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Sociales</label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.antecedentesPatologicos.personales.sociales}
                 onChange={(e) =>
                   onChange({
@@ -460,7 +463,7 @@ export function ValoracionInicialForm({
                     },
                   })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
           </div>
@@ -469,7 +472,8 @@ export function ValoracionInicialForm({
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs font-semibold text-slate-800">
-                Sustancias consumidas en algún momento (la de mayor consumo se resalta en el .docx)
+                Sustancias consumidas en algún momento (la de mayor consumo se
+                resalta en el .docx)
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-medium text-slate-600">
@@ -498,7 +502,7 @@ export function ValoracionInicialForm({
                   }}
                   className="rounded-lg border border-orange-300 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-950 focus:outline-none"
                 >
-                  <option value="">Ninguna / No refiere</option>
+                  <option value="">En blanco / Ninguna</option>
                   {SUSTANCIAS_LIST.map((s) => (
                     <option key={s.key} value={s.key}>
                       {s.label}
@@ -537,10 +541,12 @@ export function ValoracionInicialForm({
             </div>
 
             {sust.otros && (
-              <div className="mt-3">
-                <label className={labelClass}>Especifique otras sustancias</label>
-                <input
-                  type="text"
+              <div className="mt-3 min-w-0">
+                <label className={labelClass}>
+                  Especifique otras sustancias
+                </label>
+                <AutoResizeTextarea
+                  compact
                   value={sust.otrosDetalle}
                   onChange={(e) =>
                     onChange({
@@ -557,7 +563,7 @@ export function ValoracionInicialForm({
                       },
                     })
                   }
-                  className={inputClass}
+                  className="mt-1"
                 />
               </div>
             )}
@@ -567,9 +573,9 @@ export function ValoracionInicialForm({
             Familiares
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Médicos</label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.antecedentesPatologicos.familiares.medicos}
                 onChange={(e) =>
                   onChange({
@@ -583,12 +589,12 @@ export function ValoracionInicialForm({
                     },
                   })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Psiquiátricos</label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.antecedentesPatologicos.familiares.psiquiatricos}
                 onChange={(e) =>
                   onChange({
@@ -602,12 +608,12 @@ export function ValoracionInicialForm({
                     },
                   })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Sociales</label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.antecedentesPatologicos.familiares.sociales}
                 onChange={(e) =>
                   onChange({
@@ -621,19 +627,19 @@ export function ValoracionInicialForm({
                     },
                   })
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>Motivo de consulta</label>
-            <textarea
+            <AutoResizeTextarea
               value={value.motivoConsulta}
               onChange={(e) =>
                 onChange({ ...value, motivoConsulta: e.target.value })
               }
-              className={textareaClass}
+              className="mt-1"
             />
           </div>
         </div>
@@ -650,12 +656,14 @@ export function ValoracionInicialForm({
             <TriStateControl
               label="¿Ha estado internado otras veces?"
               value={value.entrevistaValoracion.haEstadoInternadoOtrasVeces}
-              onChange={(v) => updateEntrevista("haEstadoInternadoOtrasVeces", v)}
+              onChange={(v) =>
+                updateEntrevista("haEstadoInternadoOtrasVeces", v)
+              }
             />
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>N° de veces</label>
-              <input
-                type="text"
+              <AutoResizeTextarea
+                compact
                 value={nullableVal(
                   value.entrevistaValoracion.numeroInternamientosPrevios
                 )}
@@ -665,7 +673,7 @@ export function ValoracionInicialForm({
                     toNullable(e.target.value)
                   )
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
 
@@ -674,15 +682,15 @@ export function ValoracionInicialForm({
               value={value.entrevistaValoracion.seInternoVoluntariamente}
               onChange={(v) => updateEntrevista("seInternoVoluntariamente", v)}
             />
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>¿Por qué?</label>
-              <input
-                type="text"
+              <AutoResizeTextarea
+                compact
                 value={value.entrevistaValoracion.razonInternamiento}
                 onChange={(e) =>
                   updateEntrevista("razonInternamiento", e.target.value)
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
 
@@ -691,10 +699,10 @@ export function ValoracionInicialForm({
               value={value.entrevistaValoracion.haIdoAGrupos12Pasos}
               onChange={(v) => updateEntrevista("haIdoAGrupos12Pasos", v)}
             />
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>Tiempo de asistencia</label>
-              <input
-                type="text"
+              <AutoResizeTextarea
+                compact
                 value={nullableVal(
                   value.entrevistaValoracion.tiempoAsistencia12Pasos
                 )}
@@ -704,84 +712,87 @@ export function ValoracionInicialForm({
                     toNullable(e.target.value)
                   )
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>¿A cuáles grupos de 12 pasos?</label>
-            <input
-              type="text"
+            <AutoResizeTextarea
+              compact
               value={value.entrevistaValoracion.cualesGrupos12Pasos}
               onChange={(e) =>
                 updateEntrevista("cualesGrupos12Pasos", e.target.value)
               }
-              className={inputClass}
+              className="mt-1"
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>
-              ¿Cuánto ha sido el lapso de tiempo más largo que se ha mantenido sin
-              consumir?
+              ¿Cuánto ha sido el lapso de tiempo más largo que se ha mantenido
+              sin consumir?
             </label>
-            <textarea
+            <AutoResizeTextarea
               value={value.entrevistaValoracion.lapsoMasLargoSinConsumir}
               onChange={(e) =>
                 updateEntrevista("lapsoMasLargoSinConsumir", e.target.value)
               }
-              className={textareaClass}
+              className="mt-1"
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>¿Qué lo llevó a recaer?</label>
-            <textarea
+            <AutoResizeTextarea
               value={value.entrevistaValoracion.queLlevoARecaer}
-              onChange={(e) => updateEntrevista("queLlevoARecaer", e.target.value)}
-              className={textareaClass}
+              onChange={(e) =>
+                updateEntrevista("queLlevoARecaer", e.target.value)
+              }
+              className="mt-1"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>
-                ¿A qué edad inició la ingestión de alcohol u otro tipo de drogas?
+                ¿A qué edad inició la ingestión de alcohol u otro tipo de
+                drogas?
               </label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.entrevistaValoracion.edadInicioConsumo}
                 onChange={(e) =>
                   updateEntrevista("edadInicioConsumo", e.target.value)
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>
                 ¿Cuál fue la razón principal de su inicio en el consumo?
               </label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.entrevistaValoracion.razonPrincipalInicio}
                 onChange={(e) =>
                   updateEntrevista("razonPrincipalInicio", e.target.value)
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>
               ¿A qué edad el consumo se convirtió en un problema? ¿Qué estaba
               sucediendo en ese momento?
             </label>
-            <textarea
+            <AutoResizeTextarea
               value={value.entrevistaValoracion.edadConsumoProblemaYContexto}
               onChange={(e) =>
                 updateEntrevista("edadConsumoProblemaYContexto", e.target.value)
               }
-              className={textareaClass}
+              className="mt-1"
             />
           </div>
         </div>
@@ -799,28 +810,29 @@ export function ValoracionInicialForm({
             return (
               <div
                 key={key}
-                className="grid items-center gap-3 py-2.5 sm:grid-cols-12"
+                className="grid items-start gap-3 py-2.5 sm:grid-cols-12"
               >
-                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-800 sm:col-span-5">
+                <label className="flex cursor-pointer items-center gap-2.5 pt-1.5 text-xs font-medium text-slate-800 sm:col-span-5">
                   <input
                     type="checkbox"
                     checked={item.presente}
                     onChange={(e) =>
                       updateEai(key, { ...item, presente: e.target.checked })
                     }
-                    className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                    className="h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                   />
                   <span>{label}</span>
                 </label>
-                <div className="sm:col-span-7">
-                  <input
-                    type="text"
+                <div className="min-w-0 sm:col-span-7">
+                  <AutoResizeTextarea
+                    compact
+                    autoMinHeight={36}
                     placeholder="Explique..."
                     value={item.explique}
                     onChange={(e) =>
                       updateEai(key, { ...item, explique: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:outline-none"
+                    className="border-slate-200 bg-slate-50 text-xs focus:bg-white"
                   />
                 </div>
               </div>
@@ -840,28 +852,29 @@ export function ValoracionInicialForm({
             return (
               <div
                 key={key}
-                className="grid items-center gap-3 py-2.5 sm:grid-cols-12"
+                className="grid items-start gap-3 py-2.5 sm:grid-cols-12"
               >
-                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-800 sm:col-span-5">
+                <label className="flex cursor-pointer items-center gap-2.5 pt-1.5 text-xs font-medium text-slate-800 sm:col-span-5">
                   <input
                     type="checkbox"
                     checked={item.presente}
                     onChange={(e) =>
                       updateMood(key, { ...item, presente: e.target.checked })
                     }
-                    className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                    className="h-4 w-4 shrink-0 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                   />
                   <span>{label}</span>
                 </label>
-                <div className="sm:col-span-7">
-                  <input
-                    type="text"
+                <div className="min-w-0 sm:col-span-7">
+                  <AutoResizeTextarea
+                    compact
+                    autoMinHeight={36}
                     placeholder="Explique..."
                     value={item.explique}
                     onChange={(e) =>
                       updateMood(key, { ...item, explique: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 focus:border-teal-600 focus:bg-white focus:outline-none"
+                    className="border-slate-200 bg-slate-50 text-xs focus:bg-white"
                   />
                 </div>
               </div>
@@ -876,120 +889,126 @@ export function ValoracionInicialForm({
           Impacto del Consumo, Sueño, Red de Apoyo y Metas
         </h3>
         <div className="mt-4 space-y-4">
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>
               ¿Cuáles problemas ha tenido por su forma de consumir (familiar,
               pareja, laboral, social, judicial o económico)?
             </label>
-            <textarea
+            <AutoResizeTextarea
               value={value.entrevistaValoracion.problemasPorConsumo}
               onChange={(e) =>
                 updateEntrevista("problemasPorConsumo", e.target.value)
               }
-              className={textareaClass}
+              className="mt-1"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <label className={labelClass}>¿Tiene dificultad para dormir?</label>
-              <input
-                type="text"
+            <div className="min-w-0">
+              <label className={labelClass}>
+                ¿Tiene dificultad para dormir?
+              </label>
+              <AutoResizeTextarea
+                compact
                 value={value.entrevistaValoracion.dificultadDormir}
                 onChange={(e) =>
                   updateEntrevista("dificultadDormir", e.target.value)
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>¿Padece de pesadillas?</label>
-              <input
-                type="text"
+              <AutoResizeTextarea
+                compact
                 value={value.entrevistaValoracion.padecePesadillas}
                 onChange={(e) =>
                   updateEntrevista("padecePesadillas", e.target.value)
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
-            <div>
-              <label className={labelClass}>¿Se le dificulta socializar?</label>
-              <input
-                type="text"
+            <div className="min-w-0">
+              <label className={labelClass}>
+                ¿Se le dificulta socializar?
+              </label>
+              <AutoResizeTextarea
+                compact
                 value={value.entrevistaValoracion.dificultadSocializar}
                 onChange={(e) =>
                   updateEntrevista("dificultadSocializar", e.target.value)
                 }
-                className={inputClass}
+                className="mt-1"
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>
                 ¿Quiénes son las personas que lo apoyan? (Red de apoyo)
               </label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.entrevistaValoracion.redDeApoyo}
                 onChange={(e) => updateEntrevista("redDeApoyo", e.target.value)}
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>
                 Actualmente, ¿tiene algún conflicto familiar o de pareja?
               </label>
-              <textarea
-                value={value.entrevistaValoracion.conflictoFamiliarOParejaActual}
+              <AutoResizeTextarea
+                value={
+                  value.entrevistaValoracion.conflictoFamiliarOParejaActual
+                }
                 onChange={(e) =>
                   updateEntrevista(
                     "conflictoFamiliarOParejaActual",
                     e.target.value
                   )
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <label className={labelClass}>
               ¿Cuál es la función del consumo en su vida?
             </label>
-            <textarea
+            <AutoResizeTextarea
               value={value.entrevistaValoracion.funcionDelConsumo}
               onChange={(e) =>
                 updateEntrevista("funcionDelConsumo", e.target.value)
               }
-              className={textareaClass}
+              className="mt-1"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>
                 ¿Considera que necesita ayuda para dejar de beber o consumir?
               </label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.entrevistaValoracion.consideraNecesitaAyuda}
                 onChange={(e) =>
                   updateEntrevista("consideraNecesitaAyuda", e.target.value)
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className={labelClass}>
                 ¿Cuál es su principal meta en este momento?
               </label>
-              <textarea
+              <AutoResizeTextarea
                 value={value.entrevistaValoracion.metaPrincipalActual}
                 onChange={(e) =>
                   updateEntrevista("metaPrincipalActual", e.target.value)
                 }
-                className={textareaClass}
+                className="mt-1"
               />
             </div>
           </div>
